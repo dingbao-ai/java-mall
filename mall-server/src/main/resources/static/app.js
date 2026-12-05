@@ -843,25 +843,23 @@ function openAuthModal() {
       </div>
       <div style="display:grid;gap:10px">
         <button id="btn-switch-buyer" class="btn-secondary">${escapeHtml(t('switchBuyer'))}</button>
-        <button id="btn-switch-admin" class="btn-secondary">${escapeHtml(t('switchAdmin'))}</button>
         <button id="btn-do-logout" class="btn-danger">${escapeHtml(t('logoutBtn'))}</button>
       </div>
     `;
     document.getElementById('btn-switch-buyer').addEventListener('click', () => quickLogin('demo', 'Demo@2026'));
-    document.getElementById('btn-switch-admin').addEventListener('click', () => quickLogin('admin', 'Admin@2026'));
     document.getElementById('btn-do-logout').addEventListener('click', async () => {
       try { await api('/api/v1/auth/logout', { method: 'POST' }); } catch {}
       logoutLocal();
       closeModal('modal-auth');
       showToast(t('loggedOutToast'));
+      if (state.currentView === 'admin') loadAdminView();
     });
   } else {
     body.innerHTML = `
       <h3 style="margin:0 0 6px">${escapeHtml(t('authModalTitle'))}</h3>
       <p style="margin:0 0 16px;font-size:13px;color:var(--ink-secondary)">${escapeHtml(t('authModalSub'))}</p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px">
-        <button id="btn-q-buyer" class="btn-secondary btn-sm">${escapeHtml(t('quickBuyerBtn'))}</button>
-        <button id="btn-q-admin" class="btn-secondary btn-sm">${escapeHtml(t('quickAdminBtn'))}</button>
+      <div style="margin-bottom:18px">
+        <button id="btn-q-buyer" class="btn-secondary btn-sm full-width">${escapeHtml(t('quickBuyerBtn'))}</button>
       </div>
       <div class="form-group"><label>${escapeHtml(t('usernameLabel'))}</label><input id="auth-user" placeholder="${escapeHtml(t('usernamePh'))}" /></div>
       <div class="form-group"><label>${escapeHtml(t('passwordLabel'))}</label><input id="auth-pass" type="password" placeholder="${escapeHtml(t('passwordPh'))}" /></div>
@@ -871,7 +869,6 @@ function openAuthModal() {
       </div>
     `;
     document.getElementById('btn-q-buyer').addEventListener('click', () => quickLogin('demo', 'Demo@2026'));
-    document.getElementById('btn-q-admin').addEventListener('click', () => quickLogin('admin', 'Admin@2026'));
     document.getElementById('btn-login-submit').addEventListener('click', async () => {
       try {
         const res = await api('/api/v1/auth/login', {
@@ -947,7 +944,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
   document.getElementById('btn-hero-duo').addEventListener('click', () => openProductDetail(101));
   document.getElementById('btn-hero-demo-login').addEventListener('click', () => quickLogin('demo', 'Demo@2026'));
-  document.getElementById('btn-admin-quick-login').addEventListener('click', () => quickLogin('admin', 'Admin@2026'));
+  document.getElementById('btn-admin-quick-login').addEventListener('click', openAuthModal);
 
   let searchTimer;
   document.getElementById('search-input').addEventListener('input', e => {

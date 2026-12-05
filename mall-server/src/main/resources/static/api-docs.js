@@ -284,7 +284,6 @@
     document.getElementById('endpoint-search').placeholder = t('searchPh');
     document.getElementById('lbl-pg-auth').textContent = t('pgAuth');
     document.getElementById('btn-auth-buyer').textContent = t('buyerBtn');
-    document.getElementById('btn-auth-admin').textContent = t('adminBtn');
     document.getElementById('btn-auth-clear').textContent = t('clearBtn');
     document.getElementById('btn-copy-code').textContent = t('copyBtn');
     document.getElementById('lbl-pg-console').textContent = t('pgConsole');
@@ -447,7 +446,7 @@
           <thead><tr><th>Role</th><th>Username</th><th>Password</th><th>Scope</th></tr></thead>
           <tbody>
             <tr><td><code>MEMBER</code></td><td><code>demo</code></td><td><code>Demo@2026</code></td><td>Cart, Coupons, Checkout, Orders, After-Sales</td></tr>
-            <tr><td><code>ADMIN</code></td><td><code>admin</code></td><td><code>Admin@2026</code></td><td>Full Storefront + <code>/admin-api/v1/*</code></td></tr>
+            <tr><td><code>ADMIN</code></td><td><code>admin</code></td><td><code>MALL_ADMIN_PASSWORD</code> (Private Env)</td><td>Full Storefront + <code>/admin-api/v1/*</code></td></tr>
           </tbody>
         </table>
       </div>
@@ -714,7 +713,6 @@ print(resp.status_code, resp.json())`;
     });
 
     document.getElementById('btn-auth-buyer').addEventListener('click', () => quickAuth('demo', 'Demo@2026'));
-    document.getElementById('btn-auth-admin').addEventListener('click', () => quickAuth('admin', 'Admin@2026'));
     document.getElementById('btn-auth-clear').addEventListener('click', () => setAuth('', null));
 
     document.getElementById('code-lang-tabs').querySelectorAll('button').forEach(btn => {

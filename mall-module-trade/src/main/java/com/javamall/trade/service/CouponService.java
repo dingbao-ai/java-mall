@@ -66,7 +66,11 @@ public class CouponService {
         uc.setTemplateId(templateId);
         uc.setStatus("UNUSED");
         uc.setClaimedAt(OffsetDateTime.now());
-        userCouponMapper.insert(uc);
+        try {
+            userCouponMapper.insert(uc);
+        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
+            throw new BizException(409, "您已领取过该优惠券");
+        }
         return new UserCouponView(
                 uc.getId(), tpl.getId(), tpl.getName(), tpl.getDescription(),
                 tpl.getMinThreshold(), tpl.getDiscountAmount(), uc.getStatus(), tpl.getValidUntil()

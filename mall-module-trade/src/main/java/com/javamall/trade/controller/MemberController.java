@@ -34,7 +34,7 @@ public class MemberController {
         return Result.ok(memberService.register(req.username(), req.password(), req.nickname(), req.phone()));
     }
 
-    @Operation(summary = "Sign in and obtain Bearer token", description = "Authenticates credentials via BCrypt and returns a Redis-backed session token. Demo buyer: demo / Demo@2026; Admin: admin / Admin@2026.")
+    @Operation(summary = "Sign in and obtain Bearer token", description = "Authenticates credentials via BCrypt and returns a Redis-backed session token. Demo buyer: demo / Demo@2026. Admin password is configured privately via MALL_ADMIN_PASSWORD.")
     @PostMapping("/auth/login")
     public Result<Map<String, Object>> login(@RequestBody LoginReq req) {
         return Result.ok(memberService.login(req.username(), req.password()));

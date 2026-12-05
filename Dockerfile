@@ -22,5 +22,6 @@ COPY --from=builder /app/mall-server/target/mall-server-*.jar /app/app.jar
 RUN chown javamall:javamall /app/app.jar
 USER javamall
 EXPOSE 8080
+ENV SERVER_ADDRESS="0.0.0.0"
 ENV JAVA_OPTS="-Xms128m -Xmx384m -XX:MaxMetaspaceSize=160m"
 ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/app.jar"]

@@ -130,6 +130,16 @@ public class TradeService {
         if (!tokenService.consumeConfirmToken(memberId, confirmToken)) {
             throw new BizException(409, "订单已提交或结算页已过期，请刷新后重试");
         }
+        Long pendingCount = orderMapper.selectCount(new LambdaQueryWrapper<MallOrder>()
+                .eq(MallOrder::getMemberId, memberId)
+                .eq(MallOrder::getOrderStatus, "PENDING_PAY"));
+        if (pendingCount != null && pendingCount >= 5) {
+            throw new BizException(429, "您当前有过多待支付订单（上限 5 笔），请先支付或取消后再下单");
+        }
+        String safeRemark = remark != null ? remark.trim() : "";
+        if (safeRemark.length() > 200) {
+            throw new BizException("订单备注不能超过 200 个字符");
+        }
         MemberAddress addr = memberService.getAddressOwned(memberId, addressId);
         PreviewResult calc = preview(memberId, directItems, userCouponId);
 
@@ -160,7 +170,7 @@ public class TradeService {
         order.setReceiverSnapshot(String.format("%s %s | %s%s%s %s",
                 addr.getReceiverName(), addr.getReceiverPhone(),
                 addr.getProvince(), addr.getCity(), addr.getDistrict(), addr.getDetailAddress()));
-        order.setRemark(remark != null ? remark.trim() : "");
+        order.setRemark(safeRemark);
         order.setExpireTime(OffsetDateTime.now().plusMinutes(30));
         order.setCreatedAt(OffsetDateTime.now());
         orderMapper.insert(order);
@@ -249,13 +259,11 @@ public class TradeService {
     @Transactional(rollbackFor = Exception.class)
     public OrderView confirmReceive(Long memberId, String orderNo) {
         MallOrder order = getOrderByNoOwned(memberId, orderNo);
-        if (!"SHIPPED".equals(order.getOrderStatus())) {
-            throw new BizException("仅已发货订单可确认收货");
+        int updated = orderMapper.markReceivedCas(orderNo, memberId, OffsetDateTime.now());
+        if (updated == 0) {
+            throw new BizException(409, "仅已发货订单可确认收货");
         }
-        order.setOrderStatus("RECEIVED");
-        order.setReceiveTime(OffsetDateTime.now());
-        orderMapper.updateById(order);
-        return buildOrderView(order);
+        return buildOrderView(orderMapper.selectById(order.getId()));
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -291,6 +299,11 @@ public class TradeService {
         if (refundable <= 0) {
             throw new BizException("该商品无可退金额");
         }
+        String safeReason = (reason != null && !reason.isBlank()) ? reason.trim() : "买家申请退款";
+        if (safeReason.length() > 200) {
+            throw new BizException("售后原因不能超过 200 个字符");
+        }
+        String safeType = "RETURN_REFUND".equalsIgnoreCase(type) ? "RETURN_REFUND" : "REFUND_ONLY";
 
         AfterSale as = new AfterSale();
         as.setAfterSaleNo(OrderNoGenerator.next("AS", memberId));
@@ -298,9 +311,9 @@ public class TradeService {
         as.setOrderNo(order.getOrderNo());
         as.setOrderItemId(item.getId());
         as.setMemberId(memberId);
-        as.setType(type != null && !type.isBlank() ? type : "REFUND_ONLY");
+        as.setType(safeType);
         as.setApplyAmount(refundable);
-        as.setReason(reason != null && !reason.isBlank() ? reason.trim() : "买家申请退款");
+        as.setReason(safeReason);
         as.setStatus("PENDING");
         as.setCreatedAt(OffsetDateTime.now());
         afterSaleMapper.insert(as);
@@ -336,15 +349,16 @@ public class TradeService {
         if (order == null) {
             throw new BizException(404, "订单不存在");
         }
-        if (!"PAID".equals(order.getOrderStatus())) {
-            throw new BizException("仅已支付待发货订单可发货");
+        String company = (expressCompany != null && !expressCompany.isBlank()) ? expressCompany.trim() : "顺丰速运";
+        String trackNo = (expressNo != null && !expressNo.isBlank()) ? expressNo.trim() : "SF" + System.currentTimeMillis();
+        if (company.length() > 48 || trackNo.length() > 48) {
+            throw new BizException("物流公司与单号长度不能超过 48 个字符");
         }
-        order.setOrderStatus("SHIPPED");
-        order.setExpressCompany(expressCompany != null && !expressCompany.isBlank() ? expressCompany : "顺丰速运");
-        order.setExpressNo(expressNo != null && !expressNo.isBlank() ? expressNo : "SF" + System.currentTimeMillis());
-        order.setShipTime(OffsetDateTime.now());
-        orderMapper.updateById(order);
-        return buildOrderView(order);
+        int updated = orderMapper.markShippedCas(orderNo, company, trackNo, OffsetDateTime.now());
+        if (updated == 0) {
+            throw new BizException(409, "仅已支付待发货订单可发货");
+        }
+        return buildOrderView(orderMapper.selectById(order.getId()));
     }
 
     public List<AfterSale> adminListAfterSales() {
@@ -357,14 +371,16 @@ public class TradeService {
         if (as == null) {
             throw new BizException(404, "售后单不存在");
         }
-        if (!"PENDING".equals(as.getStatus())) {
-            throw new BizException("该售后单已处理");
+        String nextStatus = approve ? "APPROVED" : "REJECTED";
+        OffsetDateTime now = OffsetDateTime.now();
+        int moved = afterSaleMapper.transitionStatusCas(afterSaleId, nextStatus, now);
+        if (moved == 0) {
+            throw new BizException(409, "该售后单已处理，请勿重复操作");
         }
-        OrderItem item = orderItemMapper.selectById(as.getOrderItemId());
-        as.setStatus(approve ? "APPROVED" : "REJECTED");
-        as.setHandledAt(OffsetDateTime.now());
-        afterSaleMapper.updateById(as);
+        as.setStatus(nextStatus);
+        as.setHandledAt(now);
 
+        OrderItem item = orderItemMapper.selectById(as.getOrderItemId());
         if (approve) {
             item.setRefundedAmount(item.getPayAmount());
             item.setAfterSaleStatus("REFUNDED");
@@ -436,12 +452,37 @@ public class TradeService {
     }
 
     private List<BuyItemInput> resolveBuyItems(Long memberId, List<BuyItemInput> directItems) {
+        List<BuyItemInput> raw;
         if (directItems != null && !directItems.isEmpty()) {
-            return directItems;
+            if (directItems.size() > 50) {
+                throw new BizException("单笔订单最多包含 50 条商品明细");
+            }
+            raw = directItems;
+        } else {
+            raw = cartService.listCart(memberId).stream()
+                    .filter(CartService.CartItemView::checked)
+                    .map(c -> new BuyItemInput(c.skuId(), c.qty()))
+                    .toList();
         }
-        return cartService.listCart(memberId).stream()
-                .filter(CartService.CartItemView::checked)
-                .map(c -> new BuyItemInput(c.skuId(), c.qty()))
+        Map<Long, Integer> merged = new LinkedHashMap<>();
+        for (BuyItemInput bi : raw) {
+            if (bi == null || bi.skuId() == null) {
+                throw new BizException("无效的商品 SKU");
+            }
+            if (bi.qty() == null || bi.qty() <= 0 || bi.qty() > 20) {
+                throw new BizException("商品数量需在 1~20 之间");
+            }
+            int next = merged.getOrDefault(bi.skuId(), 0) + bi.qty();
+            if (next > 20) {
+                throw new BizException("单款商品限购 20 件");
+            }
+            merged.put(bi.skuId(), next);
+        }
+        if (merged.size() > 30) {
+            throw new BizException("单笔订单最多支持 30 种不同规格商品");
+        }
+        return merged.entrySet().stream()
+                .map(e -> new BuyItemInput(e.getKey(), e.getValue()))
                 .toList();
     }
 
