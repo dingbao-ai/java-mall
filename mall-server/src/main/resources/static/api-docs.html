@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java Mall Developer API Reference</title>
+  <link rel="stylesheet" href="/api-docs.css" />
+</head>
+<body>
+  <header class="dev-header">
+    <div class="dev-header-left">
+      <a href="/" class="dev-brand">
+        <span class="dev-mark">JM</span>
+        <span class="dev-title">Java Mall</span>
+        <span class="dev-pill">API Reference</span>
+        <span class="dev-ver" id="spec-version">v1.0.0</span>
+      </a>
+    </div>
+    <div class="dev-header-right">
+      <a href="/" class="dev-ghost-btn" id="link-back-store">← 返回商城</a>
+      <a href="/openapi.json" target="_blank" rel="noopener" class="dev-ghost-btn" id="link-openapi-json">OpenAPI 3.0 JSON</a>
+      <select id="dev-lang-select" class="dev-lang-select" aria-label="Language"></select>
+      <div class="dev-auth-pill" id="auth-status-pill">
+        <span class="auth-dot" id="auth-dot"></span>
+        <span id="auth-status-text">未认证</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="dev-shell">
+    <!-- Left Navigation Rail -->
+    <aside class="dev-sidebar">
+      <div class="sidebar-search">
+        <input id="endpoint-search" type="search" placeholder="搜索接口或路径 ( / )" autocomplete="off" />
+      </div>
+      <div class="sidebar-scroll" id="sidebar-nav"></div>
+    </aside>
+
+    <!-- Center Specification Pane -->
+    <main class="dev-main" id="doc-main">
+      <div class="loading-state">Loading OpenAPI 3.0 specification...</div>
+    </main>
+
+    <!-- Right Sticky Code & Live Playground Pane -->
+    <aside class="dev-playground">
+      <div class="pg-section pg-auth-box">
+        <div class="pg-head">
+          <span id="lbl-pg-auth">快速鉴权 · Bearer Token</span>
+          <span class="pg-role-tag" id="pg-role-tag">GUEST</span>
+        </div>
+        <div class="pg-auth-actions">
+          <button class="pg-chip-btn" id="btn-auth-buyer">Demo 买家</button>
+          <button class="pg-chip-btn" id="btn-auth-admin">Admin 管理员</button>
+          <button class="pg-chip-btn pg-chip-muted" id="btn-auth-clear">清除</button>
+        </div>
+        <input id="pg-token-input" class="pg-token-input" type="text" placeholder="Authorization: Bearer <token>" spellcheck="false" />
+      </div>
+
+      <div class="pg-section">
+        <div class="pg-head">
+          <div class="pg-lang-tabs" id="code-lang-tabs">
+            <button class="active" data-code="curl">cURL</button>
+            <button data-code="java">Java 21</button>
+            <button data-code="js">JavaScript</button>
+            <button data-code="python">Python</button>
+          </div>
+          <button class="pg-copy-btn" id="btn-copy-code">复制</button>
+        </div>
+        <pre class="pg-code" id="pg-code-output"></pre>
+      </div>
+
+      <div class="pg-section pg-runner">
+        <div class="pg-head">
+          <span id="lbl-pg-console">在线调试响应</span>
+          <div class="pg-resp-meta" id="pg-resp-meta"></div>
+        </div>
+        <button class="pg-send-btn" id="btn-send-req">发送请求 · Send Request</button>
+        <pre class="pg-code pg-response" id="pg-resp-output">// 点击上方按钮向线上服务发起真实请求</pre>
+      </div>
+    </aside>
+  </div>
+
+  <script src="/api-docs.js"></script>
+</body>
+</html>

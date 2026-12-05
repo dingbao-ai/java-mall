@@ -3,7 +3,7 @@
 > 基于 **JDK 21（虚拟线程） + Spring Boot 3.4 + MyBatis-Plus + Flyway + PostgreSQL (pgvector) + Redis** 构建的模块化单体开源电商平台。
 
 - **在线演示站点**：[https://javamall.cc.cd](https://javamall.cc.cd)
-- **OpenAPI / Swagger 文档**：[https://javamall.cc.cd/swagger-ui.html](https://javamall.cc.cd/swagger-ui.html)
+- **开发者 API 参考门户**：[https://javamall.cc.cd/docs](https://javamall.cc.cd/docs)（标准 OpenAPI 3.0 规范：[openapi.json](https://javamall.cc.cd/openapi.json)）
 - **架构与业务设计文档**：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## 首发演示商品目录（Apple 2026 全系首发）
@@ -43,7 +43,7 @@ mvn clean test package
 java -Xms128m -Xmx384m -jar mall-server/target/mall-server-1.0.0.jar
 ```
 
-启动后访问 `http://127.0.0.1:8080`，OpenAPI 文档位于 `http://127.0.0.1:8080/swagger-ui.html`。
+启动后访问 `http://127.0.0.1:8080`，开发者 API 门户位于 `http://127.0.0.1:8080/docs`（OpenAPI 3.0 JSON：`/openapi.json`）。
 
 ### 3. Docker 构建镜像
 
