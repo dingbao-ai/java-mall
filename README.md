@@ -8,7 +8,7 @@
 
 ## 首发演示商品目录（Apple 2026 全系首发）
 
-系统内置 Flyway 迁移脚本（`V1__init_schema.sql`、`V2__seed_apple_2026_catalog.sql`），启动后自动初始化 **7 大类目、25 款 Apple 2026 在售主力产品、70 个多规格 SKU**（涵盖 iPhone Duo、iPhone 18 Pro / Pro Max、iPhone Air、MacBook Pro M6 / PROLED XDR、MacBook Air M5、MacBook Neo、Mac mini / iMac / Mac Studio / Studio Display、iPad Pro M5 / Air M4 / mini、Apple Watch Ultra 4 / Series 12 / SE 3、Apple Vision Pro M5、AirPods Max 2 / Pro 3 / AirPods 5、HomePod mini 2 及官方配件）。
+系统内置 Flyway 迁移脚本（`V1__init_schema.sql`、`V2__seed_apple_2026_catalog.sql`），启动后自动初始化 **7 大类目、29 款 Apple 2026 在售主力产品、70 个多规格 SKU**（涵盖 iPhone Duo、iPhone 18 Pro / Pro Max、iPhone Air、MacBook Pro M6 / PROLED XDR、MacBook Air M5、MacBook Neo、Mac mini / iMac / Mac Studio / Studio Display、iPad Pro M5 / Air M4 / mini、Apple Watch Ultra 4 / Series 12 / SE 3、Apple Vision Pro M5、AirPods Max 2 / Pro 3 / AirPods 5、HomePod mini 2 及官方配件）。
 
 - **统一定价策略**：全部 SKU 展示与交易售价均在官方指导价基础上精确上浮 **`+10%`**（服务端以「分」为单位精确计算，并支持后台一键调价）。
 - **默认演示账号**：
