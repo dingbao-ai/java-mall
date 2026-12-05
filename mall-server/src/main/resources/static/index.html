@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java Mall · Apple 2026 全系新品首发商城</title>
+  <meta name="description" content="基于 JDK 21 + Spring Boot 3 + PostgreSQL + Redis 构建的现代开源 Java 电商系统演示商城，首发上架 2026 苹果官网全系新品（官网价 +10% 透明定价）。" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Sticky Apple-style Translucent Navigation -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#store" class="brand" id="nav-brand">
+        <span class="brand-mark">JM</span>
+        <span class="brand-name">Java Mall</span>
+        <span class="brand-sub">Apple 首发馆</span>
+      </a>
+
+      <div class="search-wrap">
+        <input id="search-input" type="search" placeholder="搜索 iPhone Duo、iPhone 18 Pro、MacBook M6、Vision Pro..." autocomplete="off" />
+      </div>
+
+      <nav class="header-actions" aria-label="主导航">
+        <button id="btn-nav-store" class="nav-btn active">商城</button>
+        <button id="btn-nav-orders" class="nav-btn">我的订单</button>
+        <button id="btn-nav-admin" class="nav-btn">运营后台</button>
+        <a href="/swagger-ui.html" target="_blank" rel="noopener" class="nav-link">API 文档</a>
+        <button id="btn-open-cart" class="cart-btn" aria-label="购物袋">
+          <span>购物袋</span>
+          <span id="cart-badge" class="cart-badge">0</span>
+        </button>
+        <button id="btn-auth" class="auth-btn">登录 / 体验</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Main Content -->
+  <main id="main-content" class="container">
+    <!-- STOREFRONT VIEW -->
+    <section id="view-store">
+      <!-- Editorial Hero -->
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="hero-eyebrow">APPLE 2026 全系在售新品首发</p>
+          <h1>全线新款，现货直发。</h1>
+          <p class="hero-desc">
+            涵盖 iPhone Duo 折叠旗舰、iPhone 18 Pro 系列、MacBook Pro M6 / PROLED XDR、iPad Pro M5、Apple Watch Ultra 4、Vision Pro M5 及全系音频配件。
+            本店采用透明定价机制：<strong>全部商品统一按苹果中国官网价 +10% 发售</strong>，支持优惠券按比例精准分摊与全链路真实交易体验。
+          </p>
+          <div class="hero-cta">
+            <button id="btn-hero-duo" class="btn-primary">立即选购 iPhone Duo</button>
+            <button id="btn-hero-demo-login" class="btn-secondary">一键登录买家体验号</button>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <img src="/assets/products/iphone-duo.jpg" alt="iPhone Duo 折叠旗舰" />
+        </div>
+      </section>
+
+      <!-- Launch Coupons Strip -->
+      <section class="coupon-strip" aria-label="首发优惠券">
+        <div class="strip-head">
+          <h2>首发满减礼券</h2>
+          <span>领取后结算自动按 SKU 比例分摊，支持部分退款精准核算</span>
+        </div>
+        <div id="coupon-list" class="coupon-grid"></div>
+      </section>
+
+      <!-- Category & Sort Toolbar -->
+      <section class="catalog-toolbar">
+        <div id="category-tabs" class="category-tabs" role="tablist"></div>
+        <div class="sort-wrap">
+          <label for="sort-select">排序</label>
+          <select id="sort-select">
+            <option value="default">推荐排序</option>
+            <option value="sales">销量优先</option>
+            <option value="price_asc">价格从低到高</option>
+            <option value="price_desc">价格从高到低</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Product Grid -->
+      <section id="product-grid" class="product-grid" aria-live="polite"></section>
+    </section>
+
+    <!-- MY ORDERS VIEW -->
+    <section id="view-orders" class="hidden">
+      <div class="section-header">
+        <div>
+          <h2>我的订单与售后</h2>
+          <p>完整展示下单快照、优惠券分摊明细、库存锁定与逆向退款状态</p>
+        </div>
+        <div class="order-filter-tabs" id="order-status-tabs">
+          <button class="tab-chip active" data-status="ALL">全部</button>
+          <button class="tab-chip" data-status="PENDING_PAY">待支付</button>
+          <button class="tab-chip" data-status="PAID">待发货</button>
+          <button class="tab-chip" data-status="SHIPPED">已发货</button>
+          <button class="tab-chip" data-status="RECEIVED">已完成</button>
+          <button class="tab-chip" data-status="CLOSED">已关闭</button>
+        </div>
+      </div>
+      <div id="orders-container" class="orders-list"></div>
+    </section>
+
+    <!-- ADMIN CONSOLE VIEW -->
+    <section id="view-admin" class="hidden">
+      <div class="section-header">
+        <div>
+          <h2>运营管理后台</h2>
+          <p>实时查看经营指标、执行订单发货、审批售后退款及全店 SKU 库存与定价调优</p>
+        </div>
+        <div class="admin-actions-bar">
+          <button id="btn-admin-quick-login" class="btn-secondary">一键切换管理员账号</button>
+        </div>
+      </div>
+
+      <div id="admin-kpi-grid" class="kpi-grid"></div>
+
+      <div class="admin-subtabs" id="admin-subtabs">
+        <button class="tab-chip active" data-tab="orders">订单履约</button>
+        <button class="tab-chip" data-tab="aftersales">售后审批</button>
+        <button class="tab-chip" data-tab="inventory">商品库存与 +10% 定价管理</button>
+      </div>
+
+      <div id="admin-panel-content"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p><strong>Java Mall</strong> · Open-Source Java E-Commerce Demo (JDK 21 + Spring Boot 3 + MyBatis-Plus + PostgreSQL + Redis)</p>
+      <p class="footer-note">本站点为开源电商系统技术演示项目，所有支付均为沙箱模拟，不会产生真实扣款。商品价格统一按苹果中国官网价 +10% 自动计算展示。</p>
+    </div>
+  </footer>
+
+  <!-- SKU Detail Modal -->
+  <div id="modal-product" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="modal-product"></div>
+    <div class="modal-dialog modal-lg">
+      <button class="modal-close" data-close="modal-product" aria-label="关闭">&times;</button>
+      <div id="product-detail-body"></div>
+    </div>
+  </div>
+
+  <!-- Shopping Bag Drawer -->
+  <div id="drawer-cart" class="drawer hidden" role="dialog" aria-modal="true">
+    <div class="drawer-backdrop" data-close="drawer-cart"></div>
+    <aside class="drawer-panel">
+      <div class="drawer-header">
+        <h3>购物袋</h3>
+        <button class="modal-close" data-close="drawer-cart" aria-label="关闭">&times;</button>
+      </div>
+      <div id="cart-items-body" class="drawer-body"></div>
+      <div class="drawer-footer">
+        <div class="cart-summary-row">
+          <span>已选商品小计</span>
+          <strong id="cart-total-display">¥0.00</strong>
+        </div>
+        <button id="btn-go-checkout" class="btn-primary full-width">去结算</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div id="modal-checkout" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="modal-checkout"></div>
+    <div class="modal-dialog modal-lg">
+      <button class="modal-close" data-close="modal-checkout" aria-label="关闭">&times;</button>
+      <div id="checkout-body"></div>
+    </div>
+  </div>
+
+  <!-- Mock Payment Cashier Modal -->
+  <div id="modal-cashier" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="modal-cashier"></div>
+    <div class="modal-dialog modal-sm">
+      <button class="modal-close" data-close="modal-cashier" aria-label="关闭">&times;</button>
+      <div id="cashier-body"></div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="modal-auth" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="modal-auth"></div>
+    <div class="modal-dialog modal-sm">
+      <button class="modal-close" data-close="modal-auth" aria-label="关闭">&times;</button>
+      <div id="auth-body"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
